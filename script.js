@@ -235,11 +235,33 @@ class Unit {
     }
 
     update(deltaTime, game) {
-        if (!this.target) {
-            if (this.owner === 'enemy') {
-                this.target = game.player.base;
+        const enemyUnits = this.owner === 'player' ? game.enemyUnits : game.playerUnits;
+        const enemyBuildings = this.owner === 'player' ? game.buildings.filter(b => b.owner === 'enemy') : game.buildings.filter(b => b.owner === 'player');
+        const enemyBase = this.owner === 'player' ? game.enemy.base : game.player.base;
+
+        if (!(this.target instanceof Vector2)) {
+            let nearestEnemy = null;
+            let nearestDistance = Infinity;
+            for (let enemy of enemyUnits) {
+                const dist = this.pos.distance(enemy.pos);
+                if (dist < nearestDistance) {
+                    nearestEnemy = enemy;
+                    nearestDistance = dist;
+                }
+            }
+            if (nearestEnemy) {
+                this.target = nearestEnemy;
             } else {
-                return;
+                let nearestBuilding = null;
+                nearestDistance = Infinity;
+                for (let building of enemyBuildings) {
+                    const dist = this.pos.distance(building.pos);
+                    if (dist < nearestDistance) {
+                        nearestBuilding = building;
+                        nearestDistance = dist;
+                    }
+                }
+                this.target = nearestBuilding || enemyBase;
             }
         }
 
@@ -258,13 +280,9 @@ class Unit {
             return;
         }
 
-        if (this.target && this.target.health <= 0) {
-            if (this.owner === 'enemy') {
-                this.target = game.player.base;
-            } else {
-                this.target = null;
-                return;
-            }
+        if (this.target && this.target.takeDamage && this.target.health <= 0) {
+            this.target = null;
+            return;
         }
 
         const dist = this.pos.distance(this.target.pos);
@@ -387,7 +405,7 @@ class RTSGame {
         this.width = canvas.width;
         this.height = canvas.height;
         this.player = {
-            gold: 250,
+            gold: 750,
             wood: 300,
             stone: 200,
             population: 8,
@@ -395,7 +413,7 @@ class RTSGame {
             base: new Base(120, this.height / 2, 'player')
         };
         this.enemy = {
-            gold: 250,
+            gold: 500,
             wood: 250,
             stone: 150,
             population: 8,
@@ -540,10 +558,25 @@ class RTSGame {
 
     render() {
         this.update();
-        this.ctx.fillStyle = 'rgba(10, 20, 60, 0.95)';
+        const bgGradient = this.ctx.createLinearGradient(0, 0, 0, this.height);
+        bgGradient.addColorStop(0, '#4a7b3f');
+        bgGradient.addColorStop(0.5, '#2f6a2d');
+        bgGradient.addColorStop(1, '#13331e');
+        this.ctx.fillStyle = bgGradient;
         this.ctx.fillRect(0, 0, this.width, this.height);
 
-        this.ctx.strokeStyle = 'rgba(0, 212, 255, 0.12)';
+        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        this.ctx.lineWidth = 1;
+        for (let i = 0; i < 80; i++) {
+            const x = (i * 43) % this.width;
+            const y = (i * 27) % this.height;
+            this.ctx.beginPath();
+            this.ctx.moveTo(x, y);
+            this.ctx.lineTo(x + 5, y - 12);
+            this.ctx.stroke();
+        }
+
+        this.ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
         for (let x = 0; x < this.width; x += 50) {
             this.ctx.beginPath();
             this.ctx.moveTo(x, 0);
