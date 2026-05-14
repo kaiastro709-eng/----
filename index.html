@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTS Strategy - Senior Level</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- ЛЕВАЯ ПАНЕЛЬ - ИНФОРМАЦИЯ -->
+        <div class="left-panel">
+            <div class="panel-section">
+                <h3>🏰 Мой Альянс</h3>
+                <div class="player-info">
+                    <div class="stat-row">
+                        <span>💰 Золото:</span>
+                        <span id="gold-count" class="resource-value">500</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>🪵 Дерево:</span>
+                        <span id="wood-count" class="resource-value">300</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>🧱 Камень:</span>
+                        <span id="stone-count" class="resource-value">200</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>👥 Население:</span>
+                        <span id="population-count" class="resource-value">10 / 20</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>❤️ Здоровье базы:</span>
+                        <span id="health-count" class="resource-value">100</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>🏗️ Постройки</h3>
+                <div class="building-buttons" id="buildingButtons">
+                    <button class="building-btn" data-building="farm" data-cost="100">
+                        <div class="building-info">
+                            <div class="building-name">🌾 Ферма</div>
+                            <div class="building-cost">100💰</div>
+                        </div>
+                        <span>+1👥</span>
+                    </button>
+                    <button class="building-btn" data-building="mine" data-cost="150">
+                        <div class="building-info">
+                            <div class="building-name">⛏️ Шахта</div>
+                            <div class="building-cost">150💰</div>
+                        </div>
+                        <span>+🧱</span>
+                    </button>
+                    <button class="building-btn" data-building="sawmill" data-cost="120">
+                        <div class="building-info">
+                            <div class="building-name">🪚 Лесопилка</div>
+                            <div class="building-cost">120💰</div>
+                        </div>
+                        <span>+🪵</span>
+                    </button>
+                    <button class="building-btn" data-building="barracks" data-cost="200">
+                        <div class="building-info">
+                            <div class="building-name">🏛️ Казармы</div>
+                            <div class="building-cost">200💰</div>
+                        </div>
+                        <span>⚔️</span>
+                    </button>
+                    <button class="building-btn" data-building="tower" data-cost="250">
+                        <div class="building-info">
+                            <div class="building-name">🗼 Башня</div>
+                            <div class="building-cost">250💰</div>
+                        </div>
+                        <span>🏹</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>🛡️ Войска</h3>
+                <div class="units-buttons" id="unitsButtons">
+                    <button class="unit-btn" data-unit="warrior" data-cost="50">
+                        <div class="unit-info">
+                            <div class="unit-name">⚔️ Воин</div>
+                            <div class="unit-cost">50💰</div>
+                        </div>
+                        <span>Атаковать</span>
+                    </button>
+                    <button class="unit-btn" data-unit="archer" data-cost="75">
+                        <div class="unit-info">
+                            <div class="unit-name">🏹 Лучник</div>
+                            <div class="unit-cost">75💰</div>
+                        </div>
+                        <span>Атаковать</span>
+                    </button>
+                    <button class="unit-btn" data-unit="catapult" data-cost="150">
+                        <div class="unit-info">
+                            <div class="unit-name">🏰 Катапульта</div>
+                            <div class="unit-cost">150💰</div>
+                        </div>
+                        <span>Атаковать</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>📊 Статистика</h3>
+                <div class="stats-box">
+                    <div class="stat-row">
+                        <span>Зданий:</span>
+                        <span id="buildings-count">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Войск:</span>
+                        <span id="units-count">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Убито врагов:</span>
+                        <span id="kills-count">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЦЕНТР - ИГРОВОЕ ПОЛЕ -->
+        <div class="game-canvas-container">
+            <canvas id="gameCanvas" width="1200" height="700"></canvas>
+            <div class="game-info">
+                <div id="selected-info" class="info-panel hidden">
+                    <h4 id="selected-name">Выбранный объект</h4>
+                    <div id="selected-details"></div>
+                </div>
+                <div class="minimap">
+                    <canvas id="minimapCanvas" width="150" height="100"></canvas>
+                </div>
+            </div>
+            <div class="game-controls">
+                <button id="pause-btn" class="control-btn">⏸️ Пауза</button>
+                <button id="speed-btn" class="control-btn">⏩ Скорость</button>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ - ВРАГ -->
+        <div class="right-panel">
+            <div class="panel-section">
+                <h3>👹 Враг</h3>
+                <div class="enemy-info">
+                    <div class="stat-row">
+                        <span>💰 Золото:</span>
+                        <span id="enemy-gold" class="resource-value">500</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>🪵 Дерево:</span>
+                        <span id="enemy-wood" class="resource-value">300</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>🧱 Камень:</span>
+                        <span id="enemy-stone" class="resource-value">200</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>👥 Население:</span>
+                        <span id="enemy-population" class="resource-value">10 / 20</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>❤️ Здоровье базы:</span>
+                        <span id="enemy-health" class="resource-value">100</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Зданий:</span>
+                        <span id="enemy-buildings">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Войск:</span>
+                        <span id="enemy-units">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>🎯 Цели</h3>
+                <div class="objectives">
+                    <div class="objective">Развивай экономику</div>
+                    <div class="objective">Строи войска</div>
+                    <div class="objective">Уничтожь врага</div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>⚙️ Настройки</h3>
+                <div class="settings">
+                    <label><input type="checkbox" id="sound-toggle"> 🔊 Звук</label>
+                    <label><input type="checkbox" id="animations-toggle" checked> ✨ Анимации</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+                <div class="stats-box">
+                    <div class="stat-row">
+                        <span>Зданий:</span>
+                        <span id="buildings-count">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Войск:</span>
+                        <span id="units-count">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Волна:</span>
+                        <span id="wave-count">1</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЦЕНТР - ИГРОВОЕ ПОЛЕ -->
+        <div class="game-canvas-container">
+            <canvas id="gameCanvas" width="1200" height="700"></canvas>
+            <div class="game-info">
+                <div id="selected-info" class="info-panel hidden">
+                    <h4 id="selected-name">Выбранный объект</h4>
+                    <div id="selected-details"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ - ВРАГ -->
+        <div class="right-panel">
+            <div class="panel-section">
+                <h3>👹 Враг</h3>
+                <div class="enemy-info">
+                    <div class="stat-row">
+                        <span>💰 Золото:</span>
+                        <span id="enemy-gold" class="resource-value">500</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>❤️ Здоровье:</span>
+                        <span id="enemy-health" class="resource-value">100</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Зданий:</span>
+                        <span id="enemy-buildings">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Войск:</span>
+                        <span id="enemy-units">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>⚙️ Управление</h3>
+                <button id="pauseBtn" class="control-btn">⏸ Пауза</button>
+                <button id="speedBtn" class="control-btn">⚡ Скорость: 1x</button>
+                <button id="resetBtn" class="control-btn danger">🔄 Новая игра</button>
+            </div>
+
+            <div class="panel-section">
+                <h3>💡 Советы</h3>
+                <div class="tips-box" id="tips">
+                    <p>Клик на карте = выбрать/переместить</p>
+                    <p>Q,W,E = быстрый доступ к зданиям</p>
+                    <p>Спешите: враг атакует на волне 5!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
